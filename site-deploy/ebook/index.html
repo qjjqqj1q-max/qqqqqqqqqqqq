@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>배송 지연이 멤버십 해지로 이어지는가</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" aria-label="전자책 도구 모음">
+      <div class="topbar-group topbar-brand">
+        <span id="topbar-title" class="topbar-title"></span>
+        <div class="quick-nav" role="group" aria-label="빠른 이동">
+          <a class="icon-btn" href="../" aria-label="메인 사이트로">← 홈</a>
+          <button type="button" id="btn-cover" class="icon-btn" aria-label="표지로 이동">표지</button>
+          <button type="button" id="btn-toc" class="icon-btn" aria-label="목차로 이동">목차</button>
+          <button type="button" id="btn-sfx" class="icon-btn" aria-pressed="true" aria-label="넘김 효과음">효과음</button>
+        </div>
+      </div>
+
+      <nav class="topbar-group topbar-nav" aria-label="쪽 이동">
+        <button type="button" id="btn-prev" class="nav-btn" aria-label="이전 쪽">
+          <span aria-hidden="true">&#8592;</span>
+          <span class="nav-btn-text">이전</span>
+        </button>
+        <div id="page-indicator" class="page-indicator" aria-live="polite" aria-atomic="true">1 / 12쪽</div>
+        <button type="button" id="btn-next" class="nav-btn" aria-label="다음 쪽">
+          <span class="nav-btn-text">다음</span>
+          <span aria-hidden="true">&#8594;</span>
+        </button>
+      </nav>
+
+      <div id="audio-controls" class="topbar-group topbar-audio" hidden>
+        <button type="button" id="audio-toggle" class="icon-btn audio-btn" aria-pressed="false" aria-label="배경음악 재생">
+          <span class="audio-icon" aria-hidden="true">&#9654;</span>
+          <span class="audio-label">배경음악</span>
+        </button>
+        <label class="volume-wrap" for="audio-volume">
+          <span class="sr-only">배경음악 볼륨</span>
+          <input id="audio-volume" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="배경음악 볼륨">
+        </label>
+        <audio id="bgm-audio" loop preload="metadata"></audio>
+      </div>
+    </header>
+
+    <main class="reader-stage" id="reader-stage">
+      <div id="status-banner" class="status-banner" role="alert" hidden></div>
+
+      <section id="flipbook-stage" class="flipbook-stage" aria-label="보고서 책 보기">
+        <div id="book-host" class="book-host"></div>
+      </section>
+
+      <section id="mobile-stage" class="mobile-stage" aria-label="모바일 슬라이드 보기" hidden>
+        <div id="mobile-viewport" class="mobile-viewport" tabindex="0">
+          <div id="mobile-track" class="mobile-track"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <p id="gesture-hint" class="gesture-hint">클릭 · 드래그 · 방향키(← →)로 쪽을 넘길 수 있습니다</p>
+      <div id="page-dots" class="page-dots" role="navigation" aria-label="쪽 바로가기"></div>
+    </footer>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox="true"></div>
+    <div class="lightbox-dialog">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="이미지 크게 보기 닫기">&times;</button>
+      <figure class="lightbox-figure">
+        <img id="lightbox-img" src="" alt="">
+        <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <script src="lib/page-flip.browser.js"></script>
+  <script src="content.js"></script>
+  <script src="sfx.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

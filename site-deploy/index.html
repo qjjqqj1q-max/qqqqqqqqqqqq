@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배송 한 번의 지연, 멤버십 하나의 이탈 — Final Project</title>
+<style>
+:root{--navy:#0B3A6B;--gold:#C89B3C;--ink:#1d2b3a;--bg:#FBF7EE;--card:#fff;--mut:#6B7A90;--line:#e4dccb}
+@media(prefers-color-scheme:dark){:root{--bg:#121a27;--card:#1a2433;--ink:#e8edf4;--mut:#9fb0c6;--line:#2c3a50;--navy:#8fb8ea}}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif}
+a{color:inherit}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:12px;align-items:center;padding:10px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:13px}
+header b{letter-spacing:2px}header .sp{flex:1}
+header button,.btn{background:var(--gold);color:#14213a;border:0;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;text-decoration:none;font-size:13px;display:inline-block}
+header button.o,.btn.o{background:none;color:var(--ink);border:1.5px solid var(--gold)}
+#vol{width:80px;accent-color:var(--gold)}
+#toc{position:fixed;top:48px;right:0;width:230px;background:var(--card);border:1px solid var(--line);border-radius:0 0 0 12px;padding:12px 16px;display:none;z-index:19}
+#toc.on{display:block}#toc a{display:block;text-decoration:none;padding:4px 0;font-size:14px}
+section{max-width:1080px;margin:0 auto;padding:96px 24px 40px}
+.tag{color:var(--gold);font-weight:800;letter-spacing:2px;font-size:13px}
+h1{font-size:clamp(36px,7vw,78px);line-height:1.1;font-weight:900;color:var(--navy);margin:10px 0}
+h1 i,h2 i{color:var(--gold)}
+h2{font-size:clamp(26px,4.5vw,44px);line-height:1.2;color:var(--navy);margin:8px 0 18px}
+h3{font-size:18px;margin:0 0 10px}.card+h3,section>h3{margin-top:26px}
+.hero{padding-top:120px;display:grid;gap:28px}
+.hero img{width:100%;border-radius:14px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:34px;color:var(--navy)}.stat span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.bar{display:grid;grid-template-columns:96px 1fr 58px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bar div{height:22px;border-radius:0 6px 6px 0;background:var(--navy);width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.bar.hi div{background:var(--gold)}.bar em{font-style:normal;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:1.5px solid var(--gold);background:none;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer;font-weight:700}
+.tabs button.on{background:var(--gold);color:#14213a}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:700}
+td.best{color:var(--gold);font-weight:800}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.fig img{width:100%;border-radius:10px;cursor:zoom-in;background:#fff}
+.insight{border-left:4px solid var(--gold);padding:8px 16px;margin:18px 0;background:var(--card)}
+video,iframe{width:100%;border:1px solid var(--line);border-radius:14px;background:#000;aspect-ratio:16/9;display:block}
+.slides{position:relative}.slides img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:10px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.flow .card:before{counter-increment:s;content:"0" counter(s);color:var(--gold);font-weight:900;font-size:26px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-width:94vw;max-height:92vh;background:#fff;border-radius:8px}
+footer{text-align:center;padding:60px 20px;color:var(--mut);font-size:13px}
+</style></head><body>
+<header><b>S/D.</b><span>배송 지연 × 멤버십 이탈</span><span class="sp"></span>
+<button id="bgm" class="o">♪ BGM</button><input id="vol" type="range" min="0" max="1" step=".05" value=".4" aria-label="볼륨"><span id="vv">40%</span>
+<button id="tb" class="o">목차 ☰</button></header>
+<nav id="toc"></nav>
+<audio id="au" src="assets/ambient.mp3" loop preload="none"></audio>
+
+<section class="hero" id="intro">
+<div><div class="tag">INDEPENDENT DATA JOURNAL № 01 / 2026</div>
+<h1>배송 한 번의 지연,<br><i>멤버십 하나의 이탈.</i></h1>
+<p>라스트마일 배송 지연이 와우 멤버십 해지에 미치는 영향과 정책 우선순위 · 한림대학교 경영학과 AI 스마트워크 PBL</p>
+<p class="note">한림대 PBL 가상 합성 데이터 기반 분석이며 실제 기업의 내부 수치가 아닙니다.</p></div>
+<img src="assets/hero.png" alt="핵심 결과 한눈에 보기" data-zoom>
+<div class="stats">
+<div class="stat"><b data-n="10.57" data-d="2" data-s="%">0</b><span>배송 지연율 (20,000건 중 2,115건)</span></div>
+<div class="stat"><b data-n="1.46" data-d="2" data-s="배">0</b><span>지연 +1회당 해지 오즈비</span></div>
+<div class="stat"><b data-n="14.7" data-d="1" data-s="배">0</b><span>지연 시 CS 접수율 (41.7% vs 2.8%)</span></div>
+<div class="stat"><b data-n="2.97" data-d="2">0</b><span>가치가중 케어 ROI (쿠폰 0.37)</span></div></div></section>
+
+<section id="data"><div class="tag">01 / DATA VISUALIZATION</div><h2>Risk is not equal. <i>위험은 균등하지 않다.</i></h2>
+<div class="grid">
+<div class="card"><h3>지연율 비교</h3><div class="tabs" id="t1"></div><div id="c1"></div><p class="note" id="n1"></p></div>
+<div class="card"><h3>위험군별 해지율</h3><div class="tabs" id="t2"></div><div id="c2"></div><p class="note" id="n2"></p></div>
+<div class="card"><h3>모델 비교 표</h3><table id="mt"></table>
+<p class="note">시간 순서 분할(과거 70% 학습 / 이후 30% 평가), 평점·CS·지연 시간은 설명변수 제외. 상위 20% 점검 시 지연의 약 43~46% 포착.</p></div>
+<div class="card"><h3>변수 중요도 (순열 중요도)</h3><div id="c3"></div>
+<p class="note">보고서는 SHAP이 아닌 순열 중요도를 사용했습니다. 중요도는 인과관계가 아닙니다.</p></div></div>
+<div class="insight"><b>Insight.</b> 지역·날씨는 통제하기 어렵지만 배송지 수 배정과 출입 정보는 개선할 수 있는 운영 변수다. 위탁 기사 차이(1.86배)는 통제 후 1.12배로 줄어드는 ‘배정 과다’의 착시다.</div>
+<div class="grid">
+<div class="card fig"><img src="assets/figs/fig3_odds.png" alt="지연 요인 오즈비" data-zoom><p class="note">그림 3. 지연 요인 오즈비</p></div>
+<div class="card fig"><img src="assets/figs/fig6_churn.png" alt="지연 경험별 해지율" data-zoom><p class="note">그림 6. 지연 경험별 해지율 (관측 vs 통제 후 조정)</p></div>
+<div class="card fig"><img src="assets/figs/fig7_churn_odds.png" alt="해지 요인 오즈비" data-zoom><p class="note">그림 7. 해지 요인 오즈비</p></div>
+<div class="card fig"><img src="assets/figs/fig9_roi.png" alt="정책별 ROI" data-zoom><p class="note">그림 9. 정책별 ROI (편익/비용)</p></div></div></section>
+
+<section id="policy"><div class="tag">02 / ACT</div><h2>Predict. Prioritize. <i>Act.</i></h2>
+<div class="grid"><div class="card"><h3>정책별 ROI</h3><div id="c4"></div><p class="note">상한제(A)는 재배정 비용이 건당 약 359원 이하일 때만 흑자 → 파일럿으로 실측 필요.</p></div>
+<div class="card"><h3>의사결정 요청</h3><ol style="padding-left:20px"><li>전 회원 쿠폰 중단, 가치가중 케어 승인</li><li>배송지 상한제 A/B 파일럿 승인</li><li>주문-배송-회원 식별자 결합 데이터 확보</li></ol></div></div></section>
+
+<section id="motion"><div class="tag">03 / MOTION PICTURE</div><h2>Data in motion.</h2>
+<p>모션 콘텐츠(BGM·자막·음성 해설 포함). 전체 화면은 <a href="motion.html" style="color:var(--gold);font-weight:800">/motion ↗</a></p><br>
+<iframe src="motion.html?embed=1" title="모션 영상" loading="lazy" allowfullscreen></iframe>
+<h3>MP4 영상 버전</h3>
+<video src="assets/motion.mp4" poster="assets/motion_poster.jpg" controls preload="none"></video></section>
+
+<section id="ebook"><div class="tag">04 / INTERACTIVE PUBLICATION</div><h2>E-BOOK</h2>
+<p>보고서를 실제 책처럼 넘겨 읽는 인터랙티브 전자책. 종이 넘김 효과음과 페이지 탐색을 지원합니다.</p><br>
+<a class="btn" href="ebook/">OPEN E-BOOK ↗</a> <a class="btn o" href="assets/report.pdf" download>보고서 PDF ↓</a> <a class="btn o" href="assets/report.docx" download>DOCX ↓</a>
+<h3>발표 슬라이드</h3><div class="slides"><img id="sl" src="assets/slides/s-01.jpg" alt="발표 슬라이드"></div>
+<div class="ctl"><button class="btn o" id="sp">←</button><span id="si">1 / 18</span><button class="btn o" id="sn">→</button><a class="btn" href="assets/slides.pptx" download style="margin-left:auto">PPTX ↓</a></div></section>
+
+<section id="workflow"><div class="tag">05 / AI WORKFLOW</div><h2>Human direction. <i>AI execution.</i></h2>
+<div class="flow">
+<div class="card"><h3>문제 정의</h3>PBL 문제집·CSV(P2 배송, P5 멤버십)를 읽고 분석 질문 3가지를 설계</div>
+<div class="card"><h3>분석 · 검증</h3>교차분석 → 로지스틱 회귀 → 예측 모형 → g-computation. 기존 보고서 수치를 원본 CSV로 재검증</div>
+<div class="card"><h3>보고서 작성</h3>개조식 보고서(DOCX)와 발표 슬라이드(PPTX), 참고문헌 [1]~[11] 정리</div>
+<div class="card"><h3>콘텐츠 제작</h3>모션 영상·전자책·웹사이트를 AI와 함께 구현하고 사람이 방향과 검수를 담당</div></div></section>
+
+<section id="next"><div class="tag">06 / THE NEXT MILE</div><h2>Better data. <i>Better delivery.</i></h2>
+<p>모든 배송과 회원을 똑같이 관리하는 대신, 위험과 가치에 따라 대응한다. 본 분석은 연관성 추정이며 인과관계나 실제 비용 절감은 A/B 파일럿으로 확증해야 한다.</p><br>
+<a class="btn" href="assets/report.pdf" download>분석 보고서 PDF ↓</a> <a class="btn o" href="motion.html">Motion ↗</a> <a class="btn o" href="ebook/">E-BOOK ↗</a></section>
+<footer>AI SMARTWORK · FINAL PROJECT · 한림대학교 경영학과 · 2026</footer>
+<div id="lb"><img alt=""></div>
+<script>
+const $=s=>document.querySelector(s),H=(t,c)=>t;
+const D={
+ t1:{'지역 유형':{d:[['도서산간',35.51,1],['읍면농촌',19.74,1],['서울도심',8.34]],m:40,n:'도서산간은 서울도심의 약 4.3배'},
+  '배송지 수':{d:[['~150건',2.9],['151~200',6.05],['201~250',9.01],['251~300',14.78],['301건+',20.98,1]],m:25,n:'301건+ 구간은 150건 이하의 7.2배'}},
+ t2:{'RFM 가치군':{d:[['저가치',18.6,1],['중간',11.6],['핵심',7.2]],m:40,n:'RFM 세분화: 저가치 1,674명 · 중간 3,478명 · 핵심 2,848명'},
+  '지연 군집':{d:[['지연 다발',21.4,1],['쿠팡이츠',8.5],['일반',10.4]],m:40,n:'K-means(K=3), 실루엣 0.136으로 경향 수준 해석'},
+  '지연 경험':{d:[['0회',8.2],['4회 이상',36.2,1],['조정 0회',8.6],['조정 4회+',26.3,1]],m:40,n:'관측 해지율과 통제 후 조정 해지율'}},
+ c3:{d:[['배송지 수',6.9,1],['직전 거리',6.1,1],['폭우',1.6],['공동현관',1.0],['눈',0.7]],m:8,f:v=>v.toFixed(3).replace(/^0/,'').replace(/^(\d)/,'0.0$1'),raw:[.069,.061,.016,.010,.007]},
+ c4:{d:[['B1 가치가중(5천원)',2.97,1],['B1 가치가중(1만원)',1.49],['B2 위험도(1만원)',0.9],['C 전 회원 쿠폰',0.37]],m:3.2,u:'',x:1}};
+function bars(el,d,m,x,raw){el.innerHTML=d.map((r,i)=>`<div class="bar ${r[2]?'hi':''}"><span>${r[0]}</span><div data-w="${r[1]/m*100}"></div><em>${raw?raw[i].toFixed(3):r[1]+(x?'':'%')}</em></div>`).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.bar div').forEach(b=>b.style.width=b.dataset.w+'%')))}
+function tabs(k,cid,nid){const o=D[k],ks=Object.keys(o),t=$('#'+k);
+ const go=n=>{t.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent==n));bars($('#'+cid),o[n].d,o[n].m);$('#'+nid).textContent=o[n].n};
+ ks.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(n);t.append(b)});go(ks[0])}
+tabs('t1','c1','n1');tabs('t2','c2','n2');
+bars($('#c3'),D.c3.d,D.c3.m,1,D.c3.raw);bars($('#c4'),D.c4.d,D.c4.m,1);
+$('#mt').innerHTML=`<tr><th>목표</th><th>모형</th><th>AUC</th><th>상위 20%/10% 포착</th><th>Lift</th></tr>
+<tr><td rowspan=2>지연 예측</td><td>그래디언트 부스팅</td><td>0.714</td><td>42.9%</td><td>2.15</td></tr>
+<tr><td>로지스틱 회귀</td><td class=best>0.730</td><td>45.5%</td><td>2.27</td></tr>
+<tr><td rowspan=2>해지 예측</td><td>로지스틱 회귀</td><td class=best>0.751</td><td>해지율 36.2%</td><td>3.16</td></tr>
+<tr><td>그래디언트 부스팅</td><td>0.723</td><td>-</td><td>-</td></tr>`;
+// 카운트업
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const n=+e.target.dataset.n,d=+e.target.dataset.d,s=e.target.dataset.s||'',t0=performance.now();
+ (function f(t){const p=Math.min(1,(t-t0)/1200);e.target.textContent=(n*(1-Math.pow(1-p,3))).toFixed(d)+s;if(p<1)requestAnimationFrame(f)})(t0)}),{threshold:.5});
+document.querySelectorAll('[data-n]').forEach(e=>io.observe(e));
+// 목차
+const T=[['intro','소개'],['data','데이터 시각화'],['policy','정책 ROI'],['motion','모션 영상'],['ebook','전자책·슬라이드'],['workflow','AI 워크플로우'],['next','결론']];
+$('#toc').innerHTML=T.map(t=>`<a href="#${t[0]}">${t[1]}</a>`).join('');$('#tb').onclick=()=>$('#toc').classList.toggle('on');$('#toc').onclick=()=>$('#toc').classList.remove('on');
+// BGM
+const au=$('#au'),vol=$('#vol');au.volume=+vol.value;
+$('#bgm').onclick=function(){if(au.paused){au.play().catch(()=>{});this.textContent='♪ BGM ON'}else{au.pause();this.textContent='♪ BGM'}};
+vol.oninput=()=>{au.volume=+vol.value;$('#vv').textContent=Math.round(vol.value*100)+'%'};
+// 슬라이드
+let si=1;const N=18,show=()=>{$('#sl').src=`assets/slides/s-${String(si).padStart(2,'0')}.jpg`;$('#si').textContent=si+' / '+N};
+$('#sn').onclick=()=>{si=si%N+1;show()};$('#sp').onclick=()=>{si=(si+N-2)%N+1;show()};
+// 확대
+document.querySelectorAll('[data-zoom]').forEach(i=>i.onclick=()=>{$('#lb img').src=i.src;$('#lb').classList.add('on')});$('#lb').onclick=()=>$('#lb').classList.remove('on');
+</script></body></html>
